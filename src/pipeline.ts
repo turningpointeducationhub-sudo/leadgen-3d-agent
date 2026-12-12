@@ -55,7 +55,10 @@ export async function demos(store: Store) {
     await store.save();
   }
   try {
-    publishDemos(built);
+    if (publishDemos(built) && config.sendMode === "live") {
+      console.log("  waiting 90s for GitHub Pages to put the new demos online…");
+      await new Promise((r) => setTimeout(r, 90_000));
+    }
   } catch (e) {
     console.warn(`  Could not publish demos: ${(e as Error).message}`);
   }

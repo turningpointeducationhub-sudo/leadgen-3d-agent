@@ -48,14 +48,16 @@ export async function buildDemo(l: Lead): Promise<string> {
 }
 
 // Copies new demos into a local clone of your public demo site repo and pushes.
-export function publishDemos(slugs: string[]) {
-  if (!config.demoPublishDir || slugs.length === 0) return;
+/** Returns true if something new was pushed. */
+export function publishDemos(slugs: string[]): boolean {
+  if (!config.demoPublishDir || slugs.length === 0) return false;
   const dest = config.demoPublishDir;
   for (const s of slugs) fs.cpSync(path.join(config.demosDir, s), path.join(dest, s), { recursive: true });
   const git = (...args: string[]) => execFileSync("git", args, { cwd: dest, stdio: "pipe" }).toString();
   git("add", "-A");
-  if (!git("status", "--porcelain").trim()) return;
+  if (!git("status", "--porcelain").trim()) return false;
   git("commit", "-m", `Add ${slugs.length} demo(s)`);
   git("push");
   console.log(`  published ${slugs.length} demo(s) from ${dest}`);
+  return true;
 }
