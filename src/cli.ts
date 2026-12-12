@@ -1,6 +1,8 @@
 import { config } from "./config.js";
 import { Store } from "./store.js";
 import * as p from "./pipeline.js";
+import { importFile } from "./importer.js";
+import { leadSource } from "./places.js";
 
 const steps = { find: p.find, audit: p.audit, demos: p.demos, send: p.send, followup: p.followups, inbox: p.inbox } as const;
 type Step = keyof typeof steps;
@@ -21,8 +23,17 @@ async function runAll() {
 
 async function main() {
   const cmd = process.argv[2] ?? "run";
-  console.log(`Lead agent · mode: ${config.sendMode.toUpperCase()} · Claude: ${config.useClaude ? config.model : "off (templates)"} · Google: ${config.placesKey ? "live" : "sample data"}`);
+  console.log(`Lead agent · mode: ${config.sendMode.toUpperCase()} · Claude: ${config.useClaude ? config.model : "off (templates)"} · Leads from: ${leadSource()}`);
   if (cmd === "run") return runAll();
+  if (cmd === "import") {
+    const file = process.argv[3];
+    if (!file) throw new Error("Usage: npm run import -- path/to/leads.csv   (or .xlsx)");
+    const store = await Store.load();
+    const { added, total } = await importFile(store, file);
+    await store.save();
+    console.log(`  ${total} rows read, ${added} new leads added. Run "npm run agent" to process them.`);
+    return;
+  }
   if (cmd === "status") return p.status(await Store.load());
   if (cmd === "loop") {
     for (;;) {
@@ -37,7 +48,7 @@ async function main() {
     await steps[cmd as Step](store);
     return;
   }
-  console.log("Commands: run | loop | status | find | audit | demos | send | followup | inbox");
+  console.log("Commands: run | loop | status | import <file> | find | audit | demos | send | followup | inbox");
   process.exitCode = 1;
 }
 

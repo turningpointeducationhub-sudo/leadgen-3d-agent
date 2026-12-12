@@ -29,6 +29,7 @@ const LEAD_COLUMNS: { key: keyof Lead; header: string; width: number }[] = [
   { key: "foundAt", header: "Found at", width: 20 },
   { key: "lastMessageId", header: "Last message id", width: 20 },
   { key: "id", header: "Place id", width: 20 },
+  { key: "source", header: "Source", width: 10 }, // keep new columns at the end so old files still load
 ];
 const NUMERIC: (keyof Lead)[] = ["score", "rating", "reviews", "emailsSent"];
 
@@ -61,10 +62,22 @@ export class Store {
     return s;
   }
 
+  /** Adds a lead unless the same business is already known (same id, phone, website or email). */
   upsert(lead: Lead): boolean {
-    const existing = this.leads.get(lead.id);
-    if (existing) return false;
-    // Same email already known under another place → skip duplicates
+    if (this.leads.has(lead.id)) return false;
+    const keys = dedupKeys(lead);
+    for (const other of this.leads.values()) {
+      if (dedupKeys(other).some((k) => keys.includes(k))) {
+        // Same business from another source: fill in details we were missing
+        if (other.stage === "new") {
+          for (const f of ["email", "website", "phone", "address", "category", "mapsUrl"] as const) {
+            if (!other[f] && lead[f]) other[f] = lead[f];
+          }
+          if (!other.reviews && lead.reviews) { other.reviews = lead.reviews; other.rating = lead.rating; }
+        }
+        return false;
+      }
+    }
     this.leads.set(lead.id, lead);
     return true;
   }
@@ -125,6 +138,23 @@ export class Store {
       throw new Error(`Could not write ${config.leadsFile}. Is it open in Excel? Close it and run again. (${(e as Error).message})`);
     }
   }
+}
+
+const SOCIAL_HOST = /(facebook|instagram|justdial|indiamart|sulekha|google|g\.page|linktr|wa\.me|youtube|twitter|x\.com)/i;
+export function dedupKeys(l: Lead): string[] {
+  const keys: string[] = [];
+  const digits = l.phone.replace(/\D/g, "");
+  if (digits.length >= 8) keys.push("tel:" + digits.slice(-10));
+  if (l.email) keys.push("mail:" + l.email.toLowerCase());
+  try {
+    if (l.website) {
+      const u = new URL(l.website);
+      const host = u.hostname.replace(/^www\./, "");
+      // A facebook page is shared by many leads' hosts, so use the full path there
+      keys.push("web:" + (SOCIAL_HOST.test(host) ? host + u.pathname.replace(/\/+$/, "").toLowerCase() : host));
+    }
+  } catch { /* not a valid URL */ }
+  return keys;
 }
 
 const STAGE_COLORS: Record<string, string> = {

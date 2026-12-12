@@ -4,7 +4,8 @@ import { answerReply, classifyReply, writeEmail } from "./ai.js";
 import { buildDemo, publishDemos, slugFor } from "./demo.js";
 import { alertOwner, humanDelay, sendEmail } from "./mailer.js";
 import { fetchReplies, type Incoming } from "./inbox.js";
-import { searchPlaces } from "./places.js";
+import { leadSource, searchPlaces } from "./places.js";
+import { importFolder } from "./importer.js";
 import type { Store } from "./store.js";
 import type { Lead, Stage } from "./types.js";
 
@@ -12,11 +13,17 @@ const daysSince = (iso: string) => (iso ? (Date.now() - new Date(iso).getTime())
 
 // 1. FIND ────────────────────────────────────────────────────────────────────
 export async function find(store: Store) {
+  await importFolder(store); // your own lists dropped into ./imports
   if (!config.searchQueries.length) return console.log("  No SEARCH_QUERIES in .env");
+  console.log(`  searching ${leadSource() === "osm" ? "OpenStreetMap (free)" : leadSource() === "google" ? "Google Places" : "sample data"}`);
   for (const q of config.searchQueries) {
-    const results = await searchPlaces(q);
-    const added = results.filter((l) => store.upsert(l)).length;
-    console.log(`  "${q}": ${results.length} found, ${added} new`);
+    try {
+      const results = await searchPlaces(q);
+      const added = results.filter((l) => store.upsert(l)).length;
+      console.log(`  "${q}": ${results.length} found, ${added} new`);
+    } catch (e) {
+      console.warn(`  "${q}": ${(e as Error).message}`);
+    }
   }
   await store.save();
 }

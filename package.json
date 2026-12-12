@@ -8,6 +8,7 @@
     "agent": "tsx src/cli.ts run",
     "loop": "tsx src/cli.ts loop",
     "find": "tsx src/cli.ts find",
+    "import": "tsx src/cli.ts import",
     "audit": "tsx src/cli.ts audit",
     "demos": "tsx src/cli.ts demos",
     "send": "tsx src/cli.ts send",

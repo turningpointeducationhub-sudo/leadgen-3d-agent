@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { config, ROOT } from "./config.js";
 import type { Lead } from "./types.js";
+import { blankLead } from "./leads.js";
+import { searchOsm } from "./osm.js";
 
 const FIELDS = [
   "places.id", "places.displayName", "places.formattedAddress", "places.nationalPhoneNumber",
@@ -26,11 +28,22 @@ interface Place {
   _mockEmail?: string; // only in sample data
 }
 
+/** Which source the agent searches: google (needs key), osm (free) or sample (practice data). */
+export function leadSource(): "google" | "osm" | "sample" {
+  if (config.leadSource === "google" || config.leadSource === "osm" || config.leadSource === "sample") return config.leadSource;
+  return config.placesKey ? "google" : "osm"; // auto
+}
+
 export async function searchPlaces(query: string): Promise<Lead[]> {
-  const places = config.placesKey ? await liveSearch(query) : sampleSearch(query);
+  const source = leadSource();
+  if (source === "osm") return searchOsm(query);
+  if (source === "google" && !config.placesKey) throw new Error("LEAD_SOURCE=google but GOOGLE_PLACES_API_KEY is empty");
+  const places = source === "google" ? await liveSearch(query) : sampleSearch(query);
   return places
     .filter((p) => !p.businessStatus || p.businessStatus === "OPERATIONAL")
     .map((p) => ({
+      ...blankLead(),
+      source,
       id: p.id,
       name: p.displayName?.text ?? "Unknown",
       category: p.primaryTypeDisplayName?.text ?? "",
@@ -80,6 +93,6 @@ async function liveSearch(query: string): Promise<Place[]> {
 
 function sampleSearch(query: string): Place[] {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, "data/sample-places.json"), "utf8")) as Place[];
-  console.log(`  (no GOOGLE_PLACES_API_KEY – using ${all.length} sample businesses for "${query}")`);
+  console.log(`  (practice mode – using ${all.length} sample businesses for "${query}")`);
   return all;
 }

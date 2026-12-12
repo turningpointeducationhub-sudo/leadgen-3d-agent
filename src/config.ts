@@ -26,7 +26,9 @@ export const config = {
   maxResultsPerQuery: num("MAX_RESULTS_PER_QUERY", 40),
   minScore: num("MIN_SCORE", 40),
 
+  leadSource: env("LEAD_SOURCE", "auto").toLowerCase(),
   placesKey: env("GOOGLE_PLACES_API_KEY"),
+  importsDir: path.join(ROOT, "imports"),
   useClaude: env("ANTHROPIC_API_KEY") !== "" || env("USE_CLAUDE") === "true",
   model: env("CLAUDE_MODEL", "claude-opus-5-5"),
 

@@ -46,6 +46,8 @@ export async function auditLead(lead: Lead): Promise<void> {
   else if (lead.reviews >= 10) score += 5;
   if (lead.rating >= 4.3) score += 10;
   else if (lead.rating >= 4.0) score += 5;
+  // OpenStreetMap and most imported lists have no review data: score neutrally instead of as "unpopular"
+  if (lead.source !== "google" && lead.source !== "sample" && !lead.reviews && !lead.rating) score += 12;
 
   if (!lead.website) {
     lead.websiteStatus = "none";

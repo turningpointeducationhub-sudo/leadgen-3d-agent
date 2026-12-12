@@ -2,7 +2,10 @@
 
 An automatic sales assistant for a 3D website studio. Every run it:
 
-1. **Finds** local businesses on Google Maps (official Google Places API), e.g. "dental clinic in Pune".
+1. **Finds** local businesses, e.g. "dental clinic in Pune", from one of:
+   - **OpenStreetMap** – free, no key, no card (default)
+   - **Google Places API** – best data with ratings and reviews; needs a key and a card
+   - **your own lists** – drop Excel/CSV files into the `imports` folder
 2. **Audits** each one: no website, only a Facebook/JustDial page, broken site, not mobile-friendly,
    no HTTPS, outdated, slow… and finds a contact email on their site.
 3. **Scores** them (busy business + weak website = hot lead) and saves everything in **`leads.xlsx`**.
@@ -35,15 +38,38 @@ cp .env.example .env
 npm run agent
 ```
 
-With an empty `.env` it uses 5 sample businesses, writes emails into `./outbox/` instead of
-sending them, and builds demos into `./demos/`. Open `leads.xlsx` and a `demos/*/index.html`
-file to see the result.
+Out of the box it searches OpenStreetMap (free) for the searches in `SEARCH_QUERIES`, writes emails
+into `./outbox/` instead of sending them, and builds demos into `./demos/`. Open `leads.xlsx` and a
+`demos/*/index.html` file to see the result. For 5 made-up practice businesses instead, set `LEAD_SOURCE=sample`.
+
+## Where leads come from (free options)
+
+**OpenStreetMap (`LEAD_SOURCE=osm`, default).** Free community map. Write searches as
+`<business type> in <area>`, e.g. `dentist in Pune;gym in Baner, Pune;jewellery shop in Nashik`.
+Common business types are mapped to map categories in `src/osm.ts` (`CATEGORY_TAGS`); anything else
+is searched by business name. It has fewer businesses than Google in many Indian cities and no
+ratings, but it is free and some entries even include an email address.
+
+**Your own lists.** Search Google Maps yourself (or use any list you have), put the businesses in
+Excel or a CSV file and drop it into the **`imports`** folder. On the next run the agent imports it
+and moves it to `imports/done/`. Only a name column is required; it also understands Category, Phone,
+Email, Website, Address, Google Maps Link, Rating, Reviews and Notes (see `data/import-template.csv`).
+Or import one file directly:
+
+```bash
+npm run import -- C:\path\to\my-leads.xlsx
+```
+
+Copying by hand is fine; automated "Google Maps scraper" tools break Google's terms and get blocked.
+The same business found twice (by phone, email or website) is stored once, with the missing details merged.
+
+**Google Places (`LEAD_SOURCE=google`).** Best data; see the table below for the key.
 
 ## 3. Fill in `.env` and `config/offer.json`
 
 | What | Where to get it |
 |---|---|
-| `GOOGLE_PLACES_API_KEY` | Google Cloud Console → new project → enable **Places API (New)** → Credentials → Create API key. Restrict the key to that API. Add billing; check Google's current Places pricing and free monthly credit. |
+| `GOOGLE_PLACES_API_KEY` (optional) | Google Cloud Console → new project → enable **Places API (New)** → Credentials → Create API key. Restrict the key to that API. Add billing; check Google's current Places pricing and free monthly credit. |
 | `ANTHROPIC_API_KEY` | https://console.anthropic.com → API keys. Without it the agent uses simple fixed templates. |
 | `SMTP_PASS` / `IMAP_PASS` | Gmail / Google Workspace: turn on 2-Step Verification → https://myaccount.google.com/apppasswords → create an app password. |
 | `DEMO_BASE_URL` | Where demos are published (see step 4). |
@@ -84,7 +110,8 @@ On Windows you can use Task Scheduler to run `npm run agent` every morning; on L
 
 | Command | Does |
 |---|---|
-| `npm run find` | search Google Maps and add new businesses |
+| `npm run find` | import files from `imports/` and search for new businesses |
+| `npm run import -- file.csv` | import one CSV/Excel file of your own leads |
 | `npm run audit` | check websites, find emails, score |
 | `npm run demos` | build (and publish) 3D demos for qualified leads |
 | `npm run send` | send proposals (respects daily limit) |

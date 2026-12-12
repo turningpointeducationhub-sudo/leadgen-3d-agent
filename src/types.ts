@@ -41,6 +41,7 @@ export interface Lead {
   lastReply: string;
   notes: string;
   foundAt: string;
+  source: string;        // google | osm | import | sample
 }
 
 export interface Activity {
