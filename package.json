@@ -1,0 +1,36 @@
+{
+  "name": "leadgen-3d-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Finds local businesses on Google Maps, audits their websites, builds personalised 3D demo sites and emails proposals with follow-ups.",
+  "type": "module",
+  "scripts": {
+    "agent": "tsx src/cli.ts run",
+    "loop": "tsx src/cli.ts loop",
+    "find": "tsx src/cli.ts find",
+    "audit": "tsx src/cli.ts audit",
+    "demos": "tsx src/cli.ts demos",
+    "send": "tsx src/cli.ts send",
+    "followup": "tsx src/cli.ts followup",
+    "inbox": "tsx src/cli.ts inbox",
+    "status": "tsx src/cli.ts status",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "imapflow": "^1.0.170",
+    "mailparser": "^3.7.1",
+    "nodemailer": "^6.9.16",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/mailparser": "^3.4.5",
+    "@types/node": "^22.10.0",
+    "@types/nodemailer": "^6.4.17",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

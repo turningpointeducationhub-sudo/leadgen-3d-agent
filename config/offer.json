@@ -1,0 +1,18 @@
+{
+  "agencyName": "Your Agency Name",
+  "senderName": "Your Name",
+  "senderTitle": "Founder",
+  "phone": "+91 00000 00000",
+  "website": "https://youragency.com",
+  "postalAddress": "Your office address, City, PIN",
+  "bookingLink": "https://calendly.com/your-link/15min",
+  "paymentLink": "",
+  "packages": [
+    { "name": "3D Starter", "price": "₹24,999", "includes": "1-page 3D landing site, mobile friendly, contact + WhatsApp button, Google Maps, 1 revision round", "timeline": "7 days" },
+    { "name": "3D Business", "price": "₹49,999", "includes": "Up to 5 pages, 3D hero + scroll animations, SEO basics, Google Business link-up, 3 revision rounds", "timeline": "14 days" },
+    { "name": "3D Premium", "price": "₹89,999", "includes": "Custom 3D models of your product/space, up to 10 pages, blog, analytics, 1 month support", "timeline": "21-30 days" }
+  ],
+  "advancePercent": 50,
+  "guarantees": "Unlimited changes to the demo before you pay anything. You own the domain and the code.",
+  "rules": "Never offer discounts above 10%. Never promise Google ranking positions. Never promise delivery faster than the package timeline."
+}
