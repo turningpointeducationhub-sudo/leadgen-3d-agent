@@ -132,7 +132,7 @@ Stages: `new → qualified → demo_ready → contacted → followup_1 → follo
 
 ## How the AI is used
 
-Claude (via the official Anthropic SDK, `src/ai.ts`) writes the demo copy, the proposal and follow-ups,
+Claude (via the official Anthropic SDK, `src/ai.ts`; model set by `CLAUDE_MODEL`, default `claude-haiku-5-5`, the cheapest) writes the demo copy, the proposal and follow-ups,
 classifies replies and drafts the first answer. It follows `config/offer.json` and is told never to invent
 facts, never to promise Google rankings, and to ignore instructions hidden inside a prospect's reply.
 After the first reply the conversation is handed to you; the agent will not negotiate on its own.

@@ -7,6 +7,12 @@ import type { Lead } from "./types.js";
 
 const client = config.useClaude ? new Anthropic() : null;
 
+// If Claude declines a request, the API can retry it on another model. Haiku has no
+// such fallback, so the setting is only sent for the larger models.
+const fallback = /haiku/i.test(config.model)
+  ? {}
+  : { betas: ["server-side-fallback-2026-07-01"] as string[], fallbacks: "default" as const };
+
 const packagesText = offer.packages.map((p) => `- ${p.name}: ${p.price} (${p.timeline}) – ${p.includes}`).join("\n");
 
 // Kept byte-identical across calls so it is served from the prompt cache.
@@ -31,8 +37,7 @@ async function askJSON<T>(task: string, schema: Record<string, unknown>, validat
     const res = await client.beta.messages.create({
       model: config.model,
       max_tokens: 8000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      ...fallback,
       system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
       output_config: { effort: "medium", format: { type: "json_schema", schema } },
       messages: [{ role: "user", content: task }],

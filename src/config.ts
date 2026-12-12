@@ -30,7 +30,8 @@ export const config = {
   placesKey: env("GOOGLE_PLACES_API_KEY"),
   importsDir: path.join(ROOT, "imports"),
   useClaude: env("ANTHROPIC_API_KEY") !== "" || env("USE_CLAUDE") === "true",
-  model: env("CLAUDE_MODEL", "claude-opus-5-5"),
+  // Default: Claude Haiku 5.5 (cheapest). For best writing use claude-opus-5-5, or claude-sonnet-5-5 in between.
+  model: env("CLAUDE_MODEL", "claude-haiku-5-5"),
 
   sendMode: (env("SEND_MODE", "dry") === "live" ? "live" : "dry") as "live" | "dry",
   dailySendLimit: num("DAILY_SEND_LIMIT", 25),
