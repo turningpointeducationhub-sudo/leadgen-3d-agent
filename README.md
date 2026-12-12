@@ -139,7 +139,9 @@ After the first reply the conversation is handed to you; the agent will not nego
 
 ## Rules worth knowing
 
-- Only email business addresses published on the business's own website; every email has your
+- Only email addresses the business itself has published as its contact: on its website, its map
+  listing (OpenStreetMap often lists the owner's Gmail/Hotmail, which is fine when it is listed as the
+  business contact), or a list you collected from such public listings. Every email has your
   postal address and a "reply stop" opt-out (also `List-Unsubscribe`), and "stop" is honoured automatically.
 - Check the cold-email rules where your prospects are (e.g. India's DPDP Act, CAN-SPAM in the US,
   GDPR/PECR in the EU/UK; B2B cold email to EU addresses is more restricted).

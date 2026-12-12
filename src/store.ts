@@ -5,6 +5,7 @@ import ExcelJS from "exceljs";
 import fs from "node:fs";
 import { config } from "./config.js";
 import { STAGES, type Activity, type Lead, type Stage } from "./types.js";
+import { cleanEmail } from "./leads.js";
 
 const LEAD_COLUMNS: { key: keyof Lead; header: string; width: number }[] = [
   { key: "name", header: "Business", width: 30 },
@@ -52,6 +53,7 @@ export class Store {
       });
       const l = lead as unknown as Lead;
       if (!STAGES.includes(l.stage)) l.stage = "new";
+      l.email = cleanEmail(l.email);
       if (l.id) s.leads.set(l.id, l);
     });
     wb.getWorksheet("Activity")?.eachRow((row, i) => {

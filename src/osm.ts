@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { config, ROOT } from "./config.js";
-import { blankLead } from "./leads.js";
+import { blankLead, cleanEmail } from "./leads.js";
 import type { Lead } from "./types.js";
 
 const UA = "leadgen-3d-agent/0.2 (open-source lead finder)";
@@ -123,7 +123,7 @@ export function elementToLead(e: Element, query: string, fallbackCity: string): 
     address,
     phone: (t.phone || t["contact:phone"] || t["contact:mobile"] || t.mobile || "").split(";")[0].trim(),
     website: website && !/^https?:\/\//i.test(website) ? `https://${website}` : website,
-    email: (t.email || t["contact:email"] || "").split(";")[0].trim().toLowerCase(),
+    email: cleanEmail(t.email || t["contact:email"] || ""),
     mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${address}`)}`,
     query,
   };

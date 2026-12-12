@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { config } from "./config.js";
-import { blankLead } from "./leads.js";
+import { blankLead, cleanEmail } from "./leads.js";
 import type { Store } from "./store.js";
 import type { Lead } from "./types.js";
 
@@ -82,7 +82,7 @@ export function rowsToLeads(rows: string[][], fileName: string): Lead[] {
       source: "import",
       name,
       phone: get("phone"),
-      email: get("email").toLowerCase(),
+      email: cleanEmail(get("email")),
       website,
       address: get("address").replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " "),
       category: get("category"),

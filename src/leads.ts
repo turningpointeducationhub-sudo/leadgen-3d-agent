@@ -8,3 +8,14 @@ export function blankLead(): Lead {
     notes: "", foundAt: new Date().toISOString(), source: "",
   };
 }
+
+const EMAIL_RE = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+
+/** First valid address in a messy field ("a@b.com; c@d.com", ",", " Info@X.in "), else "". */
+export function cleanEmail(raw: string): string {
+  for (const part of raw.split(/[;,\s]+/)) {
+    const e = part.trim().replace(/^mailto:/i, "").toLowerCase();
+    if (EMAIL_RE.test(e)) return e;
+  }
+  return "";
+}
